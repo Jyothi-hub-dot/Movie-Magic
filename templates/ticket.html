@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket - {{ booking.movie_title }} - MovieMagic{% endblock %}
+
+{% block content %}
+<!-- Success Message -->
+<div class="card" style="text-align: center; background: #d4edda; border: 1px solid #c3e6cb;">
+    <h1 style="color: #155724; margin-bottom: 1rem;">✅ Booking Confirmed!</h1>
+    <p style="font-size: 1.2rem; margin-bottom: 1rem; color: #155724;">
+        Your tickets have been successfully booked.
+    </p>
+    <p style="color: #155724;">
+        <strong>Confirmation sent to {{ booking.email }}</strong>
+    </p>
+</div>
+
+<!-- Digital Ticket -->
+<div class="card" style="border: 2px solid #ddd;">
+    <div style="text-align: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px dashed #ddd;">
+        <h2 style="margin-bottom: 0.5rem;">🎫 MovieMagic Ticket</h2>
+        <div style="background: #f8f9fa; padding: 8px 15px; border-radius: 5px; display: inline-block; font-weight: bold;">
+            Booking ID: {{ booking.booking_id[:8] }}
+        </div>
+    </div>
+
+    <!-- Movie & Show Details -->
+    <div style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem;">{{ booking.movie_title }}</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <strong>Date:</strong> {{ booking.show_date }}
+            </div>
+            <div>
+                <strong>Time:</strong> {{ booking.show_time }}
+            </div>
+        </div>
+    </div>
+    <!-- Seat & Payment Details -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        <!-- Seats -->
+        <div style="background: #f8f9fa; padding: 1rem; border: 1px solid #ddd; border-radius: 5px;">
+            <h4 style="margin-bottom: 1rem;">Your Seats</h4>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                {% for seat in booking.seats %}
+                <span style="background: #007bff; color: white; padding: 4px 8px; border-radius: 3px; font-weight: bold;">
+                    {{ seat }}
+                </span>
+                {% endfor %}
+            </div>
+            <div style="margin-top: 1rem;">
+                Total: {{ booking.seats|length }} seat(s)
+            </div>
+        </div>
+
+        <!-- Payment -->
+        <div style="background: #d4edda; padding: 1rem; border: 1px solid #c3e6cb; border-radius: 5px;">
+            <h4 style="margin-bottom: 1rem; color: #155724;">Payment Details</h4>
+            <div style="margin-bottom: 0.5rem;">
+                <strong>Amount Paid:</strong>
+            </div>
+            <div style="font-size: 1.5rem; color: #155724; font-weight: bold; margin-bottom: 1rem;">
+                ₹{{ booking.total_amount }}
+            </div>
+            <div>
+                Status: <span style="color: #155724; font-weight: bold;">PAID</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Details -->
+    <div style="background: #f8f9fa; padding: 1rem; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 2rem;">
+        <h4 style="margin-bottom: 1rem;">Customer Information</h4>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <strong>Name:</strong> {{ booking.username }}
+            </div>
+            <div>
+                <strong>Email:</strong> {{ booking.email }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Important Instructions -->
+    <div style="background: #fff3cd; padding: 1rem; border: 1px solid #ffeaa7; border-radius: 5px; margin-bottom: 2rem;">
+        <h4 style="margin-bottom: 1rem;">Important Instructions</h4>
+        <ul>
+            <li>Please arrive 15 minutes before the show time</li>
+            <li>Show this ticket (digital or printed) at the entrance</li>
+            <li>Outside food and beverages are not allowed</li>
+            <li>Mobile phones should be on silent mode during the show</li>
+        </ul>
+    </div>
+
+    <!-- Action Buttons -->
+    <div style="text-align: center; padding-top: 1rem; border-top: 1px dashed #ddd;">
+        <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+            <button onclick="window.print()" class="btn">Print Ticket</button>
+            <a href="/my-bookings" class="btn btn-success">My Bookings</a>
+            <a href="/home" class="btn">Book More</a>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Summary -->
+<div class="card">
+    <h3 style="margin-bottom: 1rem; text-align: center;">Booking Summary</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.9rem;">
+        <div><strong>Booking ID:</strong> {{ booking.booking_id[:8] }}</div>
+        <div><strong>Booking Date:</strong> {{ booking.created_at[:10] }}</div>
+        <div><strong>Movie:</strong> {{ booking.movie_title }}</div>
+        <div><strong>Show Date:</strong> {{ booking.show_date }}</div>
+        <div><strong>Show Time:</strong> {{ booking.show_time }}</div>
+        <div><strong>Seats:</strong> {{ booking.seats|join(', ') }}</div>
+        <div><strong>Total Amount:</strong> ₹{{ booking.total_amount }}</div>
+        <div><strong>Status:</strong> <span style="color: #28a745;">{{ booking.booking_status|title }}</span></div>
+    </div>
+</div>
+
+
+{% endblock %}

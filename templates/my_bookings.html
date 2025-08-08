@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings - MovieMagic{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center;">
+    <h1>My Bookings</h1>
+    <p style="font-size: 1.2rem; margin: 1rem 0; color: #666;">
+        Track all your movie bookings and tickets
+    </p>
+    <div style="margin: 1rem 0;">
+        <a href="/home" class="btn" style="margin-right: 1rem;">Book New Tickets</a>
+        <a href="/search" class="btn btn-success">Browse Movies</a>
+    </div>
+</div>
+
+{% if bookings %}
+<div class="card">
+    <h2>Your Bookings ({{ bookings|length }})</h2>
+</div>
+
+<!-- Bookings List -->
+<div style="display: grid; gap: 1rem;">
+    {% for booking in bookings %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+            <h3>{{ booking.movie_title }}</h3>
+            <span style="background: {% if booking.booking_status == 'confirmed' %}#d4edda{% else %}#fff3cd{% endif %};
+                         color: {% if booking.booking_status == 'confirmed' %}#155724{% else %}#856404{% endif %};
+                         padding: 4px 8px; border-radius: 3px; font-size: 0.8rem; font-weight: bold;">
+                {{ booking.booking_status|title }}
+            </span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+            <div>
+                <strong>Show Date:</strong> {{ booking.show_date }}
+            </div>
+            <div>
+                <strong>Show Time:</strong> {{ booking.show_time }}
+            </div>
+            <div>
+                <strong>Seats:</strong>
+                {% for seat in booking.seats %}
+                    <span style="background: #e9ecef; padding: 2px 4px; border-radius: 3px; margin: 1px;">{{ seat }}</span>
+                {% endfor %}
+            </div>
+            <div>
+                <strong>Amount:</strong> <span style="color: #28a745; font-weight: bold;">₹{{ booking.total_amount }}</span>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: #666;">
+            <span>Booking ID: {{ booking.booking_id[:8] }}</span>
+            <span>Booked: {{ booking.created_at[:10] }}</span>
+        </div>
+
+        <div style="margin-top: 1rem;">
+            <a href="/ticket/{{ booking.booking_id }}" class="btn btn-success" style="margin-right: 0.5rem;">View Ticket</a>
+            <button onclick="window.open('/ticket/{{ booking.booking_id }}', '_blank')" class="btn">Print</button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="card" style="text-align: center; padding: 2rem;">
+    <h3>No Bookings Yet</h3>
+    <p style="margin: 1rem 0; color: #666;">
+        You haven't booked any movie tickets yet. Start by booking your first movie!
+    </p>
+    <div style="margin-top: 1rem;">
+        <a href="/home" class="btn btn-success" style="margin-right: 1rem;">Book Your First Movie</a>
+        <a href="/search" class="btn">Browse Movies</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

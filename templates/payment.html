@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Payment - MovieMagic{% endblock %}
+
+{% block content %}
+<style>
+.payment-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.payment-card {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.booking-details {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.payment-methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.payment-method {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.payment-method:hover {
+    border-color: #667eea;
+    background: #f8f9ff;
+}
+
+.payment-method.selected {
+    border-color: #667eea;
+    background: #e3f2fd;
+}
+
+.payment-method img {
+    width: 60px;
+    height: 40px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+.pay-button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 18px 40px;
+    border-radius: 25px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 20px;
+    transition: all 0.3s ease;
+}
+
+.pay-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.security-info {
+    background: #e8f5e8;
+    border: 1px solid #4caf50;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #2e7d32;
+}
+</style>
+
+<div class="payment-container">
+    <div class="payment-card">
+        <h1 style="text-align: center; margin-bottom: 30px; color: #333;">Complete Your Payment</h1>
+        
+        <!-- Booking Summary -->
+        <div class="booking-details">
+            <h3 style="margin-top: 0; color: #333;">Booking Summary</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div><strong>Movie:</strong> {{ booking_data.movie_title }}</div>
+                <div><strong>Date:</strong> {{ booking_data.show_date }}</div>
+                <div><strong>Time:</strong> {{ booking_data.show_time }}</div>
+                <div><strong>Theater:</strong> {{ booking_data.theater_name }}</div>
+            </div>
+            
+            <div style="margin: 15px 0;">
+                <strong>Selected Seats:</strong> 
+                <span style="color: #667eea; font-weight: bold;">
+                    {% for seat in booking_data.selected_seats %}{{ seat.id }}{% if not loop.last %}, {% endif %}{% endfor %}
+                </span>
+            </div>
+            
+            <div style="border-top: 1px solid #dee2e6; padding-top: 15px; margin-top: 15px;">
+                <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                    <span>Tickets ({{ booking_data.selected_seats|length }})</span>
+                    <span>₹{{ booking_data.tickets_amount }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                    <span>Convenience Fee</span>
+                    <span>₹{{ booking_data.convenience_fee }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; color: #28a745; border-top: 1px solid #dee2e6; padding-top: 10px; margin-top: 10px;">
+                    <span>Total Amount</span>
+                    <span>₹{{ booking_data.total_amount }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div>
+            <h3 style="color: #333; margin-bottom: 20px;">Choose Payment Method</h3>
+            
+            <div class="payment-methods">
+                <div class="payment-method" onclick="selectPaymentMethod('razorpay')">
+                    <div style="font-size: 24px; margin-bottom: 10px;">💳</div>
+                    <div><strong>Razorpay</strong></div>
+                    <div style="font-size: 12px; color: #666;">Cards, UPI, Wallets</div>
+                </div>
+                
+                <div class="payment-method" onclick="selectPaymentMethod('upi')">
+                    <div style="font-size: 24px; margin-bottom: 10px;">📱</div>
+                    <div><strong>UPI</strong></div>
+                    <div style="font-size: 12px; color: #666;">PhonePe, GPay, Paytm</div>
+                </div>
+                
+                <div class="payment-method" onclick="selectPaymentMethod('netbanking')">
+                    <div style="font-size: 24px; margin-bottom: 10px;">🏦</div>
+                    <div><strong>Net Banking</strong></div>
+                    <div style="font-size: 12px; color: #666;">All Major Banks</div>
+                </div>
+                
+                <div class="payment-method" onclick="selectPaymentMethod('wallet')">
+                    <div style="font-size: 24px; margin-bottom: 10px;">👛</div>
+                    <div><strong>Wallets</strong></div>
+                    <div style="font-size: 12px; color: #666;">Paytm, Amazon Pay</div>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <form id="paymentForm">
+                <input type="hidden" name="booking_id" value="{{ booking_data.booking_id }}">
+                <input type="hidden" name="amount" value="{{ booking_data.total_amount }}">
+                <input type="hidden" name="currency" value="INR">
+                <input type="hidden" name="customer_name" value="{{ booking_data.customer_name }}">
+                <input type="hidden" name="customer_email" value="{{ booking_data.customer_email }}">
+                <input type="hidden" name="customer_phone" value="{{ booking_data.customer_phone }}">
+                
+                <button type="button" class="pay-button" onclick="initiatePayment()" id="payButton" disabled>
+                    Select Payment Method
+                </button>
+            </form>
+
+            <div class="security-info">
+                {% if razorpay_key_id == 'rzp_test_demo_key' %}
+                🧪 <strong>Demo Mode:</strong> This is a demo payment system. No real money will be charged.
+                Click any payment method and proceed to test the booking flow.
+                {% else %}
+                🔒 <strong>Secure Payment:</strong> Your payment information is encrypted and secure.
+                We use industry-standard security measures to protect your data.
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+let selectedPaymentMethod = null;
+
+function selectPaymentMethod(method) {
+    // Remove previous selection
+    document.querySelectorAll('.payment-method').forEach(el => {
+        el.classList.remove('selected');
+    });
+    
+    // Add selection to clicked method
+    event.target.closest('.payment-method').classList.add('selected');
+    selectedPaymentMethod = method;
+    
+    // Enable pay button
+    const payButton = document.getElementById('payButton');
+    payButton.disabled = false;
+    payButton.textContent = `Pay ₹{{ booking_data.total_amount }}`;
+}
+
+function initiatePayment() {
+    if (!selectedPaymentMethod) {
+        alert('Please select a payment method');
+        return;
+    }
+
+    const payButton = document.getElementById('payButton');
+    payButton.textContent = 'Processing...';
+    payButton.disabled = true;
+
+    // Check if we have real Razorpay keys or demo mode
+    const razorpayKey = '{{ razorpay_key_id }}';
+
+    if (razorpayKey === 'rzp_test_demo_key') {
+        // Demo mode - simulate payment success
+        setTimeout(() => {
+            const demoResponse = {
+                razorpay_payment_id: 'pay_demo_' + Date.now(),
+                razorpay_order_id: 'order_demo_' + Date.now(),
+                razorpay_signature: 'demo_signature_' + Date.now()
+            };
+            handlePaymentSuccess(demoResponse);
+        }, 2000);
+        return;
+    }
+
+    // Real Razorpay payment
+    const options = {
+        key: razorpayKey,
+        amount: {{ booking_data.total_amount * 100 }}, // Amount in paise
+        currency: 'INR',
+        name: 'MovieMagic',
+        description: 'Movie Ticket Booking - {{ booking_data.movie_title }}',
+        image: '/static/logo.png',
+        order_id: 'order_{{ booking_data.booking_id }}',
+        handler: function(response) {
+            handlePaymentSuccess(response);
+        },
+        prefill: {
+            name: '{{ booking_data.customer_name }}',
+            email: '{{ booking_data.customer_email }}',
+            contact: '{{ booking_data.customer_phone }}'
+        },
+        notes: {
+            booking_id: '{{ booking_data.booking_id }}',
+            movie: '{{ booking_data.movie_title }}',
+            seats: '{% for seat in booking_data.selected_seats %}{{ seat.id }}{% if not loop.last %}, {% endif %}{% endfor %}'
+        },
+        theme: {
+            color: '#667eea'
+        },
+        modal: {
+            ondismiss: function() {
+                payButton.textContent = `Pay ₹{{ booking_data.total_amount }}`;
+                payButton.disabled = false;
+            }
+        }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.open();
+}
+
+function handlePaymentSuccess(response) {
+    // Send payment details to backend for verification
+    fetch('/payment/verify', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_signature: response.razorpay_signature,
+            booking_id: '{{ booking_data.booking_id }}'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Redirect to success page
+            window.location.href = '/booking/success/' + data.booking_id;
+        } else {
+            alert('Payment verification failed. Please contact support.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Payment processing error. Please try again.');
+    });
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmed - MovieMagic{% endblock %}
+
+{% block content %}
+<style>
+.success-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    text-align: center;
+}
+
+.success-animation {
+    font-size: 80px;
+    color: #28a745;
+    margin: 20px 0;
+    animation: bounce 1s ease-in-out;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-20px); }
+    60% { transform: translateY(-10px); }
+}
+
+.success-card {
+    background: white;
+    border-radius: 15px;
+    padding: 40px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    margin: 20px 0;
+}
+
+.booking-details {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 25px;
+    margin: 30px 0;
+    text-align: left;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 10px 0;
+    padding: 8px 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+    font-weight: bold;
+    font-size: 18px;
+    color: #28a745;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 30px 0;
+    flex-wrap: wrap;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    color: white;
+    text-decoration: none;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+    color: white;
+    text-decoration: none;
+}
+
+.sms-info {
+    background: #e3f2fd;
+    border: 1px solid #2196f3;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 20px 0;
+    font-size: 14px;
+    color: #1976d2;
+}
+
+.qr-code {
+    margin: 20px 0;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+</style>
+
+<div class="success-container">
+    <div class="success-card">
+        <div class="success-animation">✅</div>
+        
+        <h1 style="color: #28a745; margin: 20px 0;">Booking Confirmed!</h1>
+        <p style="font-size: 18px; color: #666; margin-bottom: 30px;">
+            Congratulations! Your movie tickets have been successfully booked.
+        </p>
+
+        <!-- Booking Details -->
+        <div class="booking-details">
+            <h3 style="margin-top: 0; color: #333; text-align: center;">Booking Details</h3>
+            
+            <div class="detail-row">
+                <span><strong>Booking ID:</strong></span>
+                <span style="color: #667eea; font-weight: bold;">{{ booking.booking_id[:8] }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span><strong>Movie:</strong></span>
+                <span>{{ booking.movie_title }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span><strong>Date & Time:</strong></span>
+                <span>{{ booking.show_date }} at {{ booking.show_time }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span><strong>Theater:</strong></span>
+                <span>{{ booking.theater_name }} - {{ booking.screen_number }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span><strong>Seats:</strong></span>
+                <span style="color: #667eea; font-weight: bold;">
+                    {% for seat in booking.seats %}{{ seat }}{% if not loop.last %}, {% endif %}{% endfor %}
+                </span>
+            </div>
+            
+            <div class="detail-row">
+                <span><strong>Customer:</strong></span>
+                <span>{{ booking.customer_name }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span><strong>Mobile:</strong></span>
+                <span>{{ booking.customer_phone }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span><strong>Total Paid:</strong></span>
+                <span>₹{{ booking.total_amount }}</span>
+            </div>
+        </div>
+
+        <!-- SMS Notification Info -->
+        <div class="sms-info">
+            📱 <strong>SMS Sent!</strong> Booking confirmation and ticket details have been sent to 
+            <strong>{{ booking.customer_phone }}</strong>. Please check your messages.
+        </div>
+
+        <!-- QR Code for Ticket -->
+        <div class="qr-code">
+            <h4 style="margin-top: 0; color: #333;">Digital Ticket QR Code</h4>
+            <div style="width: 150px; height: 150px; background: #f0f0f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; border: 2px dashed #ccc; border-radius: 10px;">
+                <div style="text-align: center; color: #666;">
+                    <div style="font-size: 24px; margin-bottom: 5px;">📱</div>
+                    <div style="font-size: 12px;">QR Code<br>{{ booking.booking_id[:8] }}</div>
+                </div>
+            </div>
+            <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                Show this QR code at the theater entrance
+            </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="/ticket/{{ booking.booking_id }}" class="btn-primary">
+                📄 View Full Ticket
+            </a>
+            
+            <a href="/my-bookings" class="btn-secondary">
+                📋 My Bookings
+            </a>
+            
+            <button onclick="window.print()" class="btn-secondary">
+                🖨️ Print Ticket
+            </button>
+            
+            <button onclick="shareBooking()" class="btn-secondary">
+                📤 Share
+            </button>
+        </div>
+
+        <!-- Important Instructions -->
+        <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 20px; margin-top: 30px; text-align: left;">
+            <h4 style="margin-top: 0; color: #856404;">📋 Important Instructions</h4>
+            <ul style="margin: 0; padding-left: 20px; color: #856404;">
+                <li>Arrive 15 minutes before show time</li>
+                <li>Carry a valid ID proof</li>
+                <li>Show this ticket (digital/printed) at entrance</li>
+                <li>Outside food & beverages not allowed</li>
+                <li>Mobile phones on silent mode during show</li>
+            </ul>
+        </div>
+
+        <!-- Book More Movies -->
+        <div style="margin-top: 40px;">
+            <h3 style="color: #333;">Enjoyed booking with us?</h3>
+            <p style="color: #666; margin-bottom: 20px;">
+                Discover more amazing movies and book your next show!
+            </p>
+            <a href="/home" class="btn-primary" style="font-size: 16px; padding: 15px 30px;">
+                🎬 Book More Movies
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+function shareBooking() {
+    const bookingText = `🎬 Just booked tickets for "${booking.movie_title}"!\n\n` +
+                       `📅 ${booking.show_date} at ${booking.show_time}\n` +
+                       `🎫 Seats: {% for seat in booking.seats %}{{ seat }}{% if not loop.last %}, {% endif %}{% endfor %}\n` +
+                       `🏢 ${booking.theater_name}\n\n` +
+                       `Book your tickets at MovieMagic! 🍿`;
+
+    if (navigator.share) {
+        navigator.share({
+            title: 'MovieMagic Booking Confirmed',
+            text: bookingText,
+            url: window.location.origin
+        });
+    } else {
+        navigator.clipboard.writeText(bookingText).then(() => {
+            alert('Booking details copied to clipboard!');
+        });
+    }
+}
+
+// Auto-redirect to ticket page after 10 seconds
+setTimeout(() => {
+    const redirectMsg = document.createElement('div');
+    redirectMsg.innerHTML = `
+        <div style="position: fixed; bottom: 20px; right: 20px; background: #667eea; color: white; padding: 15px 20px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+            <div style="font-weight: bold; margin-bottom: 5px;">Auto-redirecting in 5 seconds...</div>
+            <div style="font-size: 12px;">Click anywhere to stay on this page</div>
+        </div>
+    `;
+    document.body.appendChild(redirectMsg);
+    
+    setTimeout(() => {
+        window.location.href = '/ticket/{{ booking.booking_id }}';
+    }, 5000);
+}, 10000);
+
+// Cancel auto-redirect on user interaction
+document.addEventListener('click', () => {
+    const redirectMsg = document.querySelector('[style*="position: fixed"]');
+    if (redirectMsg) {
+        redirectMsg.remove();
+    }
+}, { once: true });
+</script>
+
+{% endblock %}

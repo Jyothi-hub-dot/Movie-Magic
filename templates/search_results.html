@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Search Movies - MovieMagic{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="text-align: center; margin-bottom: 2rem;">Search Movies</h1>
+
+    <!-- Search Form -->
+    <form method="GET" action="/search" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: end;">
+        <div style="flex: 1; min-width: 200px;">
+            <label for="q">Movie Title</label>
+            <input type="text" id="q" name="q" value="{{ query }}" placeholder="Search for movies...">
+        </div>
+
+        <div style="flex: 0 0 150px;">
+            <label for="genre">Genre</label>
+            <select id="genre" name="genre">
+                <option value="">All Genres</option>
+                <option value="action" {% if genre == 'action' %}selected{% endif %}>Action</option>
+                <option value="comedy" {% if genre == 'comedy' %}selected{% endif %}>Comedy</option>
+                <option value="drama" {% if genre == 'drama' %}selected{% endif %}>Drama</option>
+                <option value="horror" {% if genre == 'horror' %}selected{% endif %}>Horror</option>
+                <option value="romance" {% if genre == 'romance' %}selected{% endif %}>Romance</option>
+                <option value="sci-fi" {% if genre == 'sci-fi' %}selected{% endif %}>Sci-Fi</option>
+                <option value="thriller" {% if genre == 'thriller' %}selected{% endif %}>Thriller</option>
+            </select>
+        </div>
+
+        <div>
+            <button type="submit" class="btn">Search</button>
+        </div>
+    </form>
+</div>
+
+<!-- Search Results -->
+<div class="card">
+    <h2 style="margin-bottom: 2rem;">
+        {% if query or genre %}
+            Search Results
+            {% if query %}for "{{ query }}"{% endif %}
+            {% if genre %}in {{ genre|title }}{% endif %}
+        {% else %}
+            All Movies
+        {% endif %}
+        ({{ movies|length }} found)
+    </h2>
+    
+    {% if movies %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem;">
+            {% for movie in movies %}
+            <div class="card movie-card" style="display: flex; gap: 15px; padding: 20px;">
+                <!-- Movie Poster -->
+                {% if movie.poster_path %}
+                <div style="flex-shrink: 0;">
+                    <img src="{{ movie.poster_path }}" alt="{{ movie.title }}"
+                         class="movie-poster"
+                         style="width: 100px; height: 150px; object-fit: cover; border-radius: 8px;"
+                         onerror="handleImageError(this)">
+                    <div class="movie-poster-fallback" style="width: 100px; height: 150px; display: none;">🎬</div>
+                </div>
+                {% else %}
+                <div class="movie-poster-fallback" style="width: 100px; height: 150px;">🎬</div>
+                {% endif %}
+
+                <!-- Movie Details -->
+                <div style="flex: 1;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                        <h3 style="margin: 0;">{{ movie.title }}</h3>
+                        {% if movie.vote_average %}
+                        <div class="rating-badge">⭐ {{ "%.1f"|format(movie.vote_average) }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        <p style="margin: 5px 0;"><strong>Director:</strong> {{ movie.director or 'N/A' }}</p>
+                        <p style="margin: 5px 0;"><strong>Genre:</strong> {{ movie.genre or 'N/A' }}</p>
+                        <p style="margin: 5px 0;"><strong>Release Date:</strong> {{ movie.release_date or 'N/A' }}</p>
+                        {% if movie.source %}
+                        <p style="margin: 5px 0;"><strong>Source:</strong>
+                            <span class="{% if movie.source == 'tmdb' %}source-real{% else %}source-local{% endif %}">
+                                {% if movie.source == 'tmdb' %}🌐 Real Data{% else %}📁 Local{% endif %}
+                            </span>
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    {% if movie.overview or movie.description %}
+                    <p style="color: #666; line-height: 1.4; margin-bottom: 15px;">
+                        {{ (movie.overview or movie.description)[:150] }}{% if (movie.overview or movie.description)|length > 150 %}...{% endif %}
+                    </p>
+                    {% endif %}
+
+                {% if movie.showtimes %}
+                <div style="margin: 1rem 0;">
+                    <strong>Showtimes:</strong><br>
+                    {% for showtime in movie.showtimes[:4] %}
+                        <span style="background: #e9ecef; padding: 2px 6px; border-radius: 3px; margin: 2px; display: inline-block;">
+                            {{ showtime.show_date }} {{ showtime.show_time }}
+                        </span>
+                    {% endfor %}
+                    {% if movie.showtimes|length > 4 %}
+                        <span>+{{ movie.showtimes|length - 4 }} more</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div style="margin-top: 1rem;">
+                    {% if movie.showtimes %}
+                    <a href="/booking/{{ movie.movie_id }}/{{ movie.showtimes[0].showtime_id }}" class="btn btn-success" style="margin-right: 0.5rem;">Book Now</a>
+                    {% endif %}
+                    <button class="btn" onclick="toggleDetails('{{ movie.movie_id }}')">Details</button>
+                </div>
+
+                <div id="details-{{ movie.movie_id }}" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                    <p><strong>Full Description:</strong></p>
+                    <p>{{ movie.description or "No description available." }}</p>
+                    {% if movie.showtimes %}
+                    <p><strong>All Showtimes:</strong></p>
+                    {% for showtime in movie.showtimes %}
+                        <a href="/booking/{{ movie.movie_id }}/{{ showtime.showtime_id }}" class="btn" style="margin: 2px; font-size: 0.8rem;">
+                            {{ showtime.show_date }} {{ showtime.show_time }}
+                        </a>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 2rem;">
+            <h3>No Movies Found</h3>
+            <p>
+                {% if query or genre %}
+                    Try adjusting your search criteria.
+                {% else %}
+                    No movies are currently available.
+                {% endif %}
+            </p>
+            <div style="margin-top: 1rem;">
+                <a href="/search" class="btn" style="margin-right: 1rem;">Clear Search</a>
+                <a href="/home" class="btn">Back to Home</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleDetails(movieId) {
+    const details = document.getElementById('details-' + movieId);
+    if (details.style.display === 'none') {
+        details.style.display = 'block';
+    } else {
+        details.style.display = 'none';
+    }
+}
+</script>
+<script>
+// Handle image loading errors
+function handleImageError(img) {
+    const fallback = img.nextElementSibling;
+    if (fallback && fallback.classList.contains('movie-poster-fallback')) {
+        img.style.display = 'none';
+        fallback.style.display = 'flex';
+    }
+}
+
+// Initialize image loading effects
+document.addEventListener('DOMContentLoaded', function() {
+    const images = document.querySelectorAll('.movie-poster');
+    images.forEach(img => {
+        img.classList.add('movie-poster-loading');
+
+        img.onload = function() {
+            this.classList.remove('movie-poster-loading');
+        };
+
+        img.onerror = function() {
+            handleImageError(this);
+        };
+    });
+});
+</script>
+
+{% endblock %}

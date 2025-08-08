@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Book Tickets - {{ movie.title }} - MovieMagic{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Book Tickets: {{ movie.title }}</h1>
+    <div style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-radius: 5px;">
+        <p><strong>Director:</strong> {{ movie.director }}</p>
+        <p><strong>Genre:</strong> {{ movie.genre }}</p>
+        <p><strong>Show Date:</strong> {{ showtime.show_date }}</p>
+        <p><strong>Show Time:</strong> {{ showtime.show_time }}</p>
+        <p><strong>Price:</strong> ₹150 per ticket</p>
+    </div>
+</div>
+
+<!-- Simple Booking Form -->
+<div class="card">
+    <h2>Select Your Seats</h2>
+
+    <form method="POST" action="/book">
+        <input type="hidden" name="movie_id" value="{{ movie.movie_id }}">
+        <input type="hidden" name="showtime_id" value="{{ showtime.showtime_id }}">
+        <input type="hidden" name="total_amount" value="150">
+
+        <!-- Simple Seat Selection -->
+        <div style="margin: 2rem 0;">
+            <h3>Available Seats:</h3>
+            <div style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; max-width: 500px;">
+                {% for row in ['A', 'B', 'C', 'D'] %}
+                    {% for seat_num in range(1, 11) %}
+                        {% set seat_label = row + seat_num|string %}
+                        <label style="text-align: center; padding: 5px; border: 1px solid #ddd; cursor: pointer;">
+                            <input type="checkbox" name="seats" value="{{ seat_label }}" 
+                                   {% if seat_label in occupied_seats %}disabled{% endif %}>
+                            {{ seat_label }}
+                        </label>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Customer Information -->
+        <div style="margin: 2rem 0;">
+            <h3>Customer Information</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div>
+                    <label>Name:</label>
+                    <input type="text" name="customer_name" required class="form-control">
+                </div>
+                <div>
+                    <label>Email:</label>
+                    <input type="email" name="customer_email" required class="form-control">
+                </div>
+                <div>
+                    <label>Phone:</label>
+                    <input type="tel" name="customer_phone" class="form-control">
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div style="text-align: center; margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">Book Tickets</button>
+            <a href="/home" class="btn" style="margin-left: 1rem;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

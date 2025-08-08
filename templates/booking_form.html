@@ -1,0 +1,506 @@
+{% extends "base.html" %}
+
+{% block title %}Book Tickets - {{ movie.title }} - MovieMagic{% endblock %}
+
+{% block content %}
+<style>
+/* Professional Seat Selection Styles */
+.booking-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.movie-info {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.screen-container {
+    text-align: center;
+    margin: 30px 0;
+}
+
+.screen {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    color: #333;
+    padding: 15px 60px;
+    border-radius: 50px;
+    display: inline-block;
+    font-weight: bold;
+    font-size: 18px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-bottom: 10px;
+}
+
+.seat-map {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin: 30px 0;
+}
+
+.seat-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.row-label {
+    font-weight: bold;
+    font-size: 16px;
+    width: 30px;
+    text-align: center;
+    color: #666;
+}
+
+.seat {
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    position: relative;
+}
+
+/* Seat Types */
+.seat.regular {
+    background: #e8f5e8;
+    color: #2e7d32;
+    border-color: #4caf50;
+}
+
+.seat.premium {
+    background: #fff3e0;
+    color: #f57c00;
+    border-color: #ff9800;
+}
+
+.seat.vip {
+    background: #fce4ec;
+    color: #c2185b;
+    border-color: #e91e63;
+}
+
+/* Seat States */
+.seat.occupied {
+    background: #ffebee;
+    color: #d32f2f;
+    border-color: #f44336;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.seat.selected {
+    background: #e3f2fd;
+    color: #1976d2;
+    border-color: #2196f3;
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+}
+
+.seat:hover:not(.occupied):not(.selected) {
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.seat-legend {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.legend-seat {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 2px solid;
+}
+
+.booking-summary {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 30px 0;
+    border: 1px solid #dee2e6;
+}
+
+.price-breakdown {
+    display: flex;
+    justify-content: space-between;
+    margin: 10px 0;
+    padding: 5px 0;
+}
+
+.total-amount {
+    font-size: 24px;
+    font-weight: bold;
+    color: #28a745;
+    border-top: 2px solid #dee2e6;
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+.proceed-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    border-radius: 25px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.proceed-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.proceed-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+</style>
+
+<div class="booking-container">
+    <!-- Movie Information -->
+    <div class="movie-info">
+        <h1 style="margin: 0 0 15px 0; font-size: 28px;">{{ movie.title }}</h1>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <div><strong>Director:</strong> {{ movie.director }}</div>
+            <div><strong>Genre:</strong> {{ movie.genre|title }}</div>
+            <div><strong>Date:</strong> {{ showtime.show_date }}</div>
+            <div><strong>Time:</strong> {{ showtime.show_time }}</div>
+            <div><strong>Theater:</strong> {{ showtime.theater_name }}</div>
+            <div><strong>Screen:</strong> {{ showtime.screen_number }}</div>
+        </div>
+    </div>
+
+    <!-- Screen -->
+    <div class="screen-container">
+        <div class="screen">SCREEN</div>
+        <div style="font-size: 12px; color: #666; margin-top: 5px;">All eyes this way please!</div>
+    </div>
+
+    <!-- Seat Legend -->
+    <div class="seat-legend">
+        <div class="legend-item">
+            <div class="legend-seat regular" style="background: #e8f5e8; border-color: #4caf50;"></div>
+            <span>Regular ₹150</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-seat premium" style="background: #fff3e0; border-color: #ff9800;"></div>
+            <span>Premium ₹200</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-seat vip" style="background: #fce4ec; border-color: #e91e63;"></div>
+            <span>VIP ₹300</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-seat occupied" style="background: #ffebee; border-color: #f44336;"></div>
+            <span>Occupied</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-seat selected" style="background: #e3f2fd; border-color: #2196f3;"></div>
+            <span>Selected</span>
+        </div>
+    </div>
+
+    <!-- Seat Map -->
+    <div class="seat-map" id="seatMap">
+        <!-- VIP Section (Rows A-B) -->
+        {% for row_num in range(2) %}
+            {% set row_letter = ['A', 'B'][row_num] %}
+            <div class="seat-row">
+                <div class="row-label">{{ row_letter }}</div>
+                {% for seat_num in range(1, 13) %}
+                    {% set seat_id = row_letter + seat_num|string %}
+                    <div class="seat vip"
+                         data-seat="{{ seat_id }}"
+                         data-price="300"
+                         data-type="VIP"
+                         onclick="toggleSeat(this)"
+                         {% if seat_id in occupied_seats %}data-occupied="true"{% endif %}>
+                        {{ seat_num }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <!-- Gap -->
+        <div style="height: 20px;"></div>
+
+        <!-- Premium Section (Rows C-F) -->
+        {% for row_num in range(4) %}
+            {% set row_letter = ['C', 'D', 'E', 'F'][row_num] %}
+            <div class="seat-row">
+                <div class="row-label">{{ row_letter }}</div>
+                {% for seat_num in range(1, 15) %}
+                    {% set seat_id = row_letter + seat_num|string %}
+                    <div class="seat premium"
+                         data-seat="{{ seat_id }}"
+                         data-price="200"
+                         data-type="Premium"
+                         onclick="toggleSeat(this)"
+                         {% if seat_id in occupied_seats %}data-occupied="true"{% endif %}>
+                        {{ seat_num }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <!-- Gap -->
+        <div style="height: 20px;"></div>
+
+        <!-- Regular Section (Rows G-L) -->
+        {% for row_num in range(6) %}
+            {% set row_letter = ['G', 'H', 'I', 'J', 'K', 'L'][row_num] %}
+            <div class="seat-row">
+                <div class="row-label">{{ row_letter }}</div>
+                {% for seat_num in range(1, 16) %}
+                    {% set seat_id = row_letter + seat_num|string %}
+                    <div class="seat regular"
+                         data-seat="{{ seat_id }}"
+                         data-price="150"
+                         data-type="Regular"
+                         onclick="toggleSeat(this)"
+                         {% if seat_id in occupied_seats %}data-occupied="true"{% endif %}>
+                        {{ seat_num }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Booking Summary -->
+    <div class="booking-summary" id="bookingSummary" style="display: none;">
+        <h3 style="margin-top: 0; color: #333;">Booking Summary</h3>
+
+        <div id="selectedSeatsInfo">
+            <div style="margin-bottom: 15px;">
+                <strong>Selected Seats:</strong>
+                <span id="selectedSeatsList">None</span>
+            </div>
+        </div>
+
+        <div id="priceBreakdown">
+            <!-- Price breakdown will be populated by JavaScript -->
+        </div>
+
+        <div class="price-breakdown total-amount">
+            <span>Total Amount:</span>
+            <span id="totalAmount">₹0</span>
+        </div>
+
+        <!-- Customer Details Form -->
+        <form method="POST" action="/book" id="bookingForm">
+            <input type="hidden" name="movie_id" value="{{ movie.movie_id }}">
+            <input type="hidden" name="showtime_id" value="{{ showtime.showtime_id }}">
+            <input type="hidden" name="selected_seats" id="selectedSeatsInput">
+            <input type="hidden" name="total_amount" id="totalAmountInput">
+
+            <div style="margin-top: 30px;">
+                <h4 style="margin-bottom: 20px; color: #333;">Customer Details</h4>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">Full Name *</label>
+                        <input type="text" name="customer_name" required
+                               style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">Email *</label>
+                        <input type="email" name="customer_email" required
+                               style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px;">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">Mobile Number *</label>
+                        <input type="tel" name="customer_phone" required pattern="[0-9]{10}"
+                               style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px;"
+                               placeholder="10-digit mobile number">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age Group</label>
+                        <select name="age_group"
+                                style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px;">
+                            <option value="adult">Adult (18+)</option>
+                            <option value="child">Child (3-17)</option>
+                            <option value="senior">Senior (60+)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: flex; align-items: center; gap: 10px; font-size: 14px;">
+                        <input type="checkbox" required>
+                        I agree to the <a href="#" style="color: #667eea;">Terms & Conditions</a> and <a href="#" style="color: #667eea;">Privacy Policy</a>
+                    </label>
+                </div>
+
+                <button type="submit" class="proceed-btn" id="proceedBtn" disabled>
+                    Proceed to Payment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+let selectedSeats = [];
+let totalAmount = 0;
+
+// Initialize occupied seats
+document.addEventListener('DOMContentLoaded', function() {
+    const occupiedSeats = document.querySelectorAll('[data-occupied="true"]');
+    occupiedSeats.forEach(seat => {
+        seat.classList.add('occupied');
+        seat.style.pointerEvents = 'none';
+    });
+});
+
+function toggleSeat(seatElement) {
+    if (seatElement.classList.contains('occupied')) {
+        return;
+    }
+
+    const seatId = seatElement.dataset.seat;
+    const seatPrice = parseInt(seatElement.dataset.price);
+    const seatType = seatElement.dataset.type;
+
+    if (seatElement.classList.contains('selected')) {
+        // Deselect seat
+        seatElement.classList.remove('selected');
+        selectedSeats = selectedSeats.filter(seat => seat.id !== seatId);
+        totalAmount -= seatPrice;
+    } else {
+        // Select seat (max 10 seats)
+        if (selectedSeats.length >= 10) {
+            alert('You can select maximum 10 seats at a time.');
+            return;
+        }
+
+        seatElement.classList.add('selected');
+        selectedSeats.push({
+            id: seatId,
+            price: seatPrice,
+            type: seatType
+        });
+        totalAmount += seatPrice;
+    }
+
+    updateBookingSummary();
+}
+
+function updateBookingSummary() {
+    const summaryDiv = document.getElementById('bookingSummary');
+    const selectedSeatsList = document.getElementById('selectedSeatsList');
+    const priceBreakdown = document.getElementById('priceBreakdown');
+    const totalAmountSpan = document.getElementById('totalAmount');
+    const selectedSeatsInput = document.getElementById('selectedSeatsInput');
+    const totalAmountInput = document.getElementById('totalAmountInput');
+    const proceedBtn = document.getElementById('proceedBtn');
+
+    if (selectedSeats.length === 0) {
+        summaryDiv.style.display = 'none';
+        proceedBtn.disabled = true;
+        return;
+    }
+
+    summaryDiv.style.display = 'block';
+
+    // Update selected seats list
+    const seatIds = selectedSeats.map(seat => seat.id).join(', ');
+    selectedSeatsList.textContent = seatIds;
+
+    // Update price breakdown
+    const seatTypes = {};
+    selectedSeats.forEach(seat => {
+        if (!seatTypes[seat.type]) {
+            seatTypes[seat.type] = { count: 0, price: seat.price };
+        }
+        seatTypes[seat.type].count++;
+    });
+
+    let breakdownHTML = '';
+    for (const [type, info] of Object.entries(seatTypes)) {
+        const subtotal = info.count * info.price;
+        breakdownHTML += `
+            <div class="price-breakdown">
+                <span>${type} (${info.count} × ₹${info.price})</span>
+                <span>₹${subtotal}</span>
+            </div>
+        `;
+    }
+
+    // Add convenience fee
+    const convenienceFee = Math.round(totalAmount * 0.02); // 2% convenience fee
+    breakdownHTML += `
+        <div class="price-breakdown">
+            <span>Convenience Fee (2%)</span>
+            <span>₹${convenienceFee}</span>
+        </div>
+    `;
+
+    const finalAmount = totalAmount + convenienceFee;
+    priceBreakdown.innerHTML = breakdownHTML;
+    totalAmountSpan.textContent = `₹${finalAmount}`;
+
+    // Update hidden form inputs
+    selectedSeatsInput.value = JSON.stringify(selectedSeats);
+    totalAmountInput.value = finalAmount;
+
+    // Enable proceed button
+    proceedBtn.disabled = false;
+}
+
+// Form validation
+document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    if (selectedSeats.length === 0) {
+        e.preventDefault();
+        alert('Please select at least one seat.');
+        return;
+    }
+
+    const phone = document.querySelector('input[name="customer_phone"]').value;
+    if (!/^[0-9]{10}$/.test(phone)) {
+        e.preventDefault();
+        alert('Please enter a valid 10-digit mobile number.');
+        return;
+    }
+
+    // Show loading state
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    submitBtn.textContent = 'Processing...';
+    submitBtn.disabled = true;
+});
+</script>
+
+{% endblock %}
